@@ -1,2 +1,9 @@
-streamlit
-openai
+streamlit>=1.37
+openai>=1.0
+chromadb>=0.5
+pypdf>=4.0
+numpy
+
+# Optional OCR for scanned PDFs (also needs the tesseract and poppler programs):
+# pdf2image
+# pytesseract
