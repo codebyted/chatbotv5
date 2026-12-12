@@ -5,7 +5,7 @@ A Streamlit chatbot that answers questions about the **AIU Student Handbook (Jul
 How it works:
 
 1. Upload the handbook PDF. Text is read with pypdf. Scanned PDFs fall back to OCR when it is installed.
-2. **Build index** splits the text into overlapping chunks and embeds them with OpenAI (`text-embedding-3-small`). The chunks are stored in a local [Chroma](https://www.trychroma.com/) database (`chroma_db/`).
+2. **Build index** splits the text into overlapping chunks and embeds them with OpenAI (`text-embedding-3-small`). The chunks are stored in a local [Chroma](https://www.trychroma.com/) database (`chroma_db/`). The sidebar can name another folder, but only one inside the folder the app runs in.
 3. Each question is embedded, the closest chunks are retrieved, and `gpt-4o-mini` answers from them in a short exam style, citing `[page X]`.
 
 The app also has:

@@ -14,6 +14,7 @@ Notes: Do NOT commit your OpenAI key. Use environment variables in production.
 """
 
 import os
+from pathlib import Path
 
 import chromadb
 import openai
@@ -98,8 +99,15 @@ def _chroma_client(path: str):
     return chromadb.PersistentClient(path=path, settings=Settings(anonymized_telemetry=False))
 
 
-def get_chroma(persist_dir: str):
-    return _chroma_client(os.path.abspath(persist_dir))
+def resolve_persist_dir(value: str):
+    """Absolute path of the index folder, or None when it is not inside the
+    folder the app runs in. Every visitor can edit this field, so it must not
+    reach the rest of the server's file system."""
+    base = Path.cwd().resolve()
+    path = (base / value.strip()).resolve()
+    if base not in path.parents:
+        return None
+    return str(path)
 
 
 def show_faq():
@@ -171,7 +179,11 @@ def main():
         st.stop()
 
     client = openai.OpenAI(api_key=openai_key)
-    chroma = get_chroma(persist_dir)
+    persist_path = resolve_persist_dir(persist_dir)
+    if persist_path is None:
+        st.error("The Chroma persist directory must be a folder inside the folder the app runs in.")
+        st.stop()
+    chroma = _chroma_client(persist_path)
 
     def answer(question: str, n_results: int):
         ask(client, chroma, question, n_results, chat_model, embed_model, exam_mode)

@@ -70,3 +70,18 @@ def test_quick_contacts_add_to_the_chat_history(monkeypatch):
 
     assert not at.exception
     assert at.session_state["chat_history"][0][0] == "Contact for the Registrar?"
+
+
+@pytest.mark.parametrize("outside", ["relative", "absolute"])
+def test_persist_directory_outside_the_app_folder_is_refused(monkeypatch, tmp_path, outside):
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
+    target = tmp_path.parent / f"elsewhere_{outside}"
+    folder = f"../{target.name}" if outside == "relative" else str(target)
+    at = AppTest.from_file(APP, default_timeout=60).run()
+
+    field = next(t for t in at.sidebar.text_input if t.label == "Chroma persist directory")
+    field.input(folder).run()
+
+    assert not at.exception
+    assert any("inside the folder" in e.value for e in at.error)
+    assert not target.exists()  # Chroma used to create it anywhere on the server
